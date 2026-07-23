@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Úložna — sklepní kuchyně</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cellar:   #171d17;
+    --cellar-2: #1f2620;
+    --amber:    #c9862e;
+    --amber-lt: #e3ab5c;
+    --beet:     #7c3232;
+    --stone:    #a9a69c;
+    --paper:    #ece4d3;
+    --paper-2:  #dcd0b6;
+    --iron:     #4a4038;
+    --line: rgba(236,228,211,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cellar);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--amber);color:var(--cellar);}
+  a{color:inherit;}
+
+  .brick{
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,0.02) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,0.015) 0, transparent 45%);
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--amber-lt);
+  }
+
+  /* NAV */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.4rem clamp(1.2rem,4vw,3rem);
+    background:linear-gradient(to bottom, rgba(23,29,23,0.92), transparent);
+    backdrop-filter:blur(2px);
+  }
+  .logo-mark{
+    display:flex; align-items:center; gap:0.6rem;
+    font-family:'Fraunces',serif; font-weight:700; font-size:1.15rem;
+    letter-spacing:0.02em;
+  }
+  .logo-mark svg{width:26px;height:26px;flex-shrink:0;}
+  nav ul{list-style:none;display:flex;gap:2.2rem;}
+  nav a{
+    font-size:0.82rem; text-decoration:none; color:var(--stone);
+    letter-spacing:0.03em;
+    transition:color .25s ease;
+  }
+  nav a:hover, nav a:focus-visible{color:var(--amber-lt);}
+  .nav-cta{
+    border:1px solid var(--line); padding:0.5rem 1.1rem; border-radius:2px;
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .nav-cta:hover{border-color:var(--amber);}
+
+  /* HERO */
+  header.hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative;
+    text-align:center;
+    padding:6rem 1.5rem 3rem;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 12%, rgba(201,134,46,0.10), transparent 60%),
+      linear-gradient(180deg, #12160f 0%, #171d17 55%, #1a221b 100%);
+  }
+  .hero-eyebrow{margin-bottom:1.6rem;}
+  .hero h1{
+    font-size:clamp(3rem, 9vw, 6.4rem);
+    line-height:0.92;
+    color:var(--paper);
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--amber-lt); font-weight:500;
+  }
+  .hero p.sub{
+    max-width:34rem;
+    margin:1.6rem auto 0;
+    color:var(--stone);
+    font-size:1.05rem;
+    line-height:1.6;
+  }
+  .hero-actions{
+    margin-top:2.6rem;
+    display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;
+  }
+  .btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase;
+    padding:0.9rem 1.7rem; border-radius:2px; text-decoration:none;
+    transition:all .25s ease;
+    display:inline-block;
+  }
+  .btn-primary{background:var(--amber); color:#191008; font-weight:500;}
+  .btn-primary:hover{background:var(--amber-lt); transform:translateY(-1px);}
+  .btn-ghost{border:1px solid var(--line); color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--amber);}
+
+  /* signature jar */
+  .jar-wrap{margin-top:3.4rem; width:150px;}
+  .jar-liquid{ animation: wobble 6s ease-in-out infinite; transform-origin:50% 100%;}
+  .bubble{animation: rise 4.5s ease-in infinite; opacity:0;}
+  .bubble:nth-child(2){animation-delay:1.1s;}
+  .bubble:nth-child(3){animation-delay:2.4s;}
+  .bubble:nth-child(4){animation-delay:3.2s;}
+  @keyframes wobble{
+    0%,100%{transform:rotate(0deg);}
+    50%{transform:rotate(0.7deg);}
+  }
+  @keyframes rise{
+    0%{opacity:0; transform:translateY(0) scale(0.6);}
+    15%{opacity:0.85;}
+    85%{opacity:0.5;}
+    100%{opacity:0; transform:translateY(-46px) scale(1);}
+  }
+  .scroll-cue{
+    position:absolute; bottom:2.2rem; left:50%; transform:translateX(-50%);
+    font-family:'JetBrains Mono',monospace; font-size:0.65rem; letter-spacing:0.18em;
+    color:var(--stone); text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+  }
+  .scroll-cue .line{width:1px;height:26px;background:var(--line); position:relative; overflow:hidden;}
+  .scroll-cue .line::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%;
+    background:var(--amber-lt);
+    animation:drip 2.2s ease-in-out infinite;
+  }
+  @keyframes drip{
+    0%{top:-100%;} 100%{top:100%;}
+  }
+
+  section{padding:7rem clamp(1.2rem,5vw,4rem);}
+  .section-inner{max-width:1180px; margin:0 auto;}
+
+  /* ABOUT */
+  .about{
+    background:var(--cellar-2);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .about-grid{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:4rem; align-items:center;
+  }
+  .about h2{font-size:clamp(2.1rem,4vw,3rem); line-height:1.08; margin-bottom:1.4rem;}
+  .about p{color:var(--stone); line-height:1.75; font-size:1rem; max-width:38rem;}
+  .about p + p{margin-top:1.1rem;}
+  .shelf{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1.6rem 1.2rem;
+  }
+  .shelf-jar{display:flex; flex-direction:column; align-items:center; gap:0.6rem;}
+  .shelf-jar svg{width:100%; max-width:78px;}
+  .shelf-jar span{
+    font-family:'JetBrains Mono',monospace; font-size:0.62rem; letter-spacing:0.06em;
+    color:var(--stone); text-transform:uppercase; text-align:center;
+  }
+
+  /* MENU */
+  .menu-head{text-align:center; max-width:38rem; margin:0 auto 4rem;}
+  .menu-head h2{font-size:clamp(2.2rem,4.2vw,3.2rem); margin-top:0.8rem;}
+  .menu-head p{color:var(--stone); margin-top:1rem; line-height:1.7;}
+
+  .menu-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:1.6px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .jar-card{
+    background:var(--cellar);
+    padding:2.4rem 2rem 2rem;
+    display:flex; flex-direction:column; gap:1rem;
+    transition:background .3s ease;
+    position:relative;
+  }
+  .jar-card:hover{background:var(--cellar-2);}
+  .jar-card .label-tag{
+    align-self:flex-start;
+    background:var(--paper);
+    color:var(--cellar);
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase;
+    padding:0.3rem 0.6rem;
+    border-radius:1px;
+    transform:rotate(-1.5deg);
+  }
+  .jar-card h3{font-size:1.4rem; color:var(--paper); font-weight:500;}
+  .jar-card p{color:var(--stone); font-size:0.92rem; line-height:1.6; flex:1;}
+  .jar-card .row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-top:1px dashed var(--line); padding-top:1rem;
+  }
+  .jar-card .row .age{font-size:0.72rem; color:var(--stone); font-family:'JetBrains Mono',monospace;}
+  .jar-card .row .price{
+    font-family:'JetBrains Mono',monospace; color:var(--amber-lt); font-size:1.05rem;
+  }
+
+  /* HOURS / RESERVATION */
+  .visit{
+    background:var(--cellar-2);
+    border-top:1px solid var(--line);
+  }
+  .visit-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:4rem;
+  }
+  .hours-table{width:100%; border-collapse:collapse; margin-top:1.6rem;}
+  .hours-table td{
+    padding:0.7rem 0; border-bottom:1px solid var(--line);
+    font-size:0.95rem;
+  }
+  .hours-table td:first-child{color:var(--stone);}
+  .hours-table td:last-child{text-align:right; font-family:'JetBrains Mono',monospace; color:var(--paper);}
+  .hours-table tr.closed td:last-child{color:var(--beet); }
+
+  .contact-block p{color:var(--stone); line-height:1.8; margin-top:1.4rem;}
+  .contact-block strong{color:var(--paper); font-weight:500;}
+  .form{
+    margin-top:1.8rem; display:flex; flex-direction:column; gap:0.9rem;
+  }
+  .form input, .form select{
+    background:transparent; border:1px solid var(--line); color:var(--paper);
+    padding:0.85rem 1rem; font-family:'Inter',sans-serif; font-size:0.9rem;
+    border-radius:2px;
+  }
+  .form input::placeholder{color:var(--stone);}
+  .form input:focus, .form select:focus{outline:none; border-color:var(--amber);}
+  .form button{margin-top:0.4rem;}
+
+  footer{
+    padding:3.2rem clamp(1.2rem,5vw,4rem);
+    display:flex; flex-wrap:wrap; gap:1rem;
+    align-items:center; justify-content:space-between;
+    border-top:1px solid var(--line);
+  }
+  footer .foot-eyebrow{color:var(--stone); font-size:0.78rem;}
+
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (max-width:820px){
+    nav ul{display:none;}
+    .about-grid, .visit-grid{grid-template-columns:1fr; gap:2.6rem;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body class="brick">
+
+<nav>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h10l1 4v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7l1-4Z" stroke="#e3ab5c" stroke-width="1.3"/><path d="M6.5 9h11" stroke="#e3ab5c" stroke-width="1.3"/></svg>
+    ÚLOŽNA
+  </div>
+  <ul>
+    <li><a href="#o-nas">O podniku</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#navsteva">Návštěva</a></li>
+  </ul>
+  <a class="nav-cta" href="#navsteva">Rezervace</a>
+</nav>
+
+<header class="hero">
+  <div class="hero-eyebrow eyebrow">Sklepní kuchyně · Praha, Podskalí</div>
+  <h1>Vše dobré<br><em>zraje</em> pomalu.</h1>
+  <p class="sub">Úložna vaří z toho, co si samo poradí s časem — kvašené, nakládané, uzené a zrající suroviny ze sklepních regálů. Jedna místnost, jeden dlouhý stůl, jeden pořádný sklep pod nohama.</p>
+  <div class="hero-actions">
+    <a href="#menu" class="btn btn-primary">Zobrazit menu</a>
+    <a href="#navsteva" class="btn btn-ghost">Rezervovat stůl</a>
+  </div>
+
+  <div class="jar-wrap">
+    <svg viewBox="0 0 120 160" width="100%">
+      <path d="M40 10h40v18l8 10v106a10 10 0 0 1-10 10H42a10 10 0 0 1-10-10V38l8-10V10Z" fill="none" stroke="#4a4038" stroke-width="2"/>
+      <path d="M46 8h28a2 2 0 0 1 2 2v10H44V10a2 2 0 0 1 2-2Z" fill="#4a4038"/>
+      <clipPath id="jarClip"><path d="M40 10h40v18l8 10v106a10 10 0 0 1-10 10H42a10 10 0 0 1-10-10V38l8-10V10Z"/></clipPath>
+      <g clip-path="url(#jarClip)">
+        <rect class="jar-liquid" x="10" y="70" width="100" height="90" fill="#c9862e" opacity="0.55"/>
+        <circle class="bubble" cx="50" cy="140" r="2.4" fill="#e3ab5c"/>
+        <circle class="bubble" cx="66" cy="145" r="1.8" fill="#e3ab5c"/>
+        <circle class="bubble" cx="58" cy="150" r="2.1" fill="#e3ab5c"/>
+        <circle class="bubble" cx="72" cy="138" r="1.6" fill="#e3ab5c"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Nalévá se</span>
+    <div class="line"></div>
+  </div>
+</header>
+
+<section class="about" id="o-nas">
+  <div class="section-inner about-grid">
+    <div class="reveal">
+      <div class="eyebrow">O podniku</div>
+      <h2>Kuchyně postavená<br>na regálech, ne na plotně.</h2>
+      <p>Úložna vznikla z jednoho starého vinného sklepa, který jsme se rozhodli nevymalovat, jen vyklidit a naplnit znovu — tentokrát kameninovými hrnci, láky a udírnou. Vaříme s předstihem měsíců, ne minut.</p>
+      <p>Menu se nemění podle nálady kuchaře, ale podle toho, co je právě hotové: co dozrálo v láku, co se dost naudilo, co je konečně na řadě sundat z regálu.</p>
+    </div>
+    <div class="shelf reveal">
+      <div class="shelf-jar">
+        <svg viewBox="0 0 60 80"><rect x="14" y="8" width="32" height="64" rx="4" fill="none" stroke="#a9a69c" stroke-width="1.6"/><rect x="10" y="4" width="40" height="8" rx="2" fill="#4a4038"/><rect x="16" y="34" width="28" height="34" fill="#7c3232" opacity="0.5"/></svg>
+        <span>Zelí</span>
+      </div>
+      <div class="shelf-jar">
+        <svg viewBox="0 0 60 80"><rect x="14" y="8" width="32" height="64" rx="4" fill="none" stroke="#a9a69c" stroke-width="1.6"/><rect x="10" y="4" width="40" height="8" rx="2" fill="#4a4038"/><rect x="16" y="28" width="28" height="40" fill="#c9862e" opacity="0.55"/></svg>
+        <span>Cibule</span>
+      </div>
+      <div class="shelf-jar">
+        <svg viewBox="0 0 60 80"><rect x="14" y="8" width="32" height="64" rx="4" fill="none" stroke="#a9a69c" stroke-width="1.6"/><rect x="10" y="4" width="40" height="8" rx="2" fill="#4a4038"/><rect x="16" y="20" width="28" height="48" fill="#7c3232" opacity="0.45"/></svg>
+        <span>Řepa</span>
+      </div>
+      <div class="shelf-jar">
+        <svg viewBox="0 0 60 80"><rect x="14" y="8" width="32" height="64" rx="4" fill="none" stroke="#a9a69c" stroke-width="1.6"/><rect x="10" y="4" width="40" height="8" rx="2" fill="#4a4038"/><rect x="16" y="40" width="28" height="28" fill="#c9862e" opacity="0.4"/></svg>
+        <span>Houby</span>
+      </div>
+      <div class="shelf-jar">
+        <svg viewBox="0 0 60 80"><rect x="14" y="8" width="32" height="64" rx="4" fill="none" stroke="#a9a69c" stroke-width="1.6"/><rect x="10" y="4" width="40" height="8" rx="2" fill="#4a4038"/><rect x="16" y="16" width="28" height="52" fill="#7c3232" opacity="0.35"/></svg>
+        <span>Švestky</span>
+      </div>
+      <div class="shelf-jar">
+        <svg viewBox="0 0 60 80"><rect x="14" y="8" width="32" height="64" rx="4" fill="none" stroke="#a9a69c" stroke-width="1.6"/><rect x="10" y="4" width="40" height="8" rx="2" fill="#4a4038"/><rect x="16" y="30" width="28" height="38" fill="#c9862e" opacity="0.5"/></svg>
+        <span>Med</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="section-inner">
+    <div class="menu-head reveal">
+      <div class="eyebrow">Regál č. 1 — pevné menu</div>
+      <h2>Co je zrovna hotové</h2>
+      <p>Šest jídel, žádné kompromisy. Vedle ceny najdete i to, jak dlouho na svůj talíř surovina čekala.</p>
+    </div>
+
+    <div class="menu-grid">
+      <article class="jar-card reveal">
+        <div class="label-tag">Studený start</div>
+        <h3>Kysané zelí skmínovým olejem</h3>
+        <p>Vlastní kvas, 6 týdnů v láku, podávané studené s toustem z žitného kvásku.</p>
+        <div class="row"><span class="age">zráno 42 dní</span><span class="price">145 Kč</span></div>
+      </article>
+
+      <article class="jar-card reveal">
+        <div class="label-tag">Z udírny</div>
+        <h3>Uzený candát, nakládaná cibule</h3>
+        <p>Studený kouř z třešňového dřeva, cibule naložená v jablečném octu tři dny předem.</p>
+        <div class="row"><span class="age">uzeno 18 hod</span><span class="price">285 Kč</span></div>
+      </article>
+
+      <article class="jar-card reveal">
+        <div class="label-tag">Hlavní</div>
+        <h3>Naložená vepřová líčka, řepný lák</h3>
+        <p>Líčka 4 dny v marinádě z bylin a piva, pomalu dušená, podávaná s bramborovou kaší.</p>
+        <div class="row"><span class="age">marinováno 4 dny</span><span class="price">385 Kč</span></div>
+      </article>
+
+      <article class="jar-card reveal">
+        <div class="label-tag">Hlavní</div>
+        <h3>Fermentovaná dýně, ořechové máslo</h3>
+        <p>Dýně kvašená s chilli a zázvorem, servírovaná teplá s pečeným ořechovým máslem.</p>
+        <div class="row"><span class="age">kvašeno 21 dní</span><span class="price">265 Kč</span></div>
+      </article>
+
+      <article class="jar-card reveal">
+        <div class="label-tag">Ze sklepa</div>
+        <h3>Zrající sýr, švestkový chutney</h3>
+        <p>Kravský sýr zrající na dřevěných prknech, chutney ze švestek naložených v roce sklizně.</p>
+        <div class="row"><span class="age">zráno 90 dní</span><span class="price">220 Kč</span></div>
+      </article>
+
+      <article class="jar-card reveal">
+        <div class="label-tag">Sladká tečka</div>
+        <h3>Medový koláč, naložené třešně</h3>
+        <p>Koláč z lesního medu, třešně naložené v rumu od loňského léta.</p>
+        <div class="row"><span class="age">naloženo 11 měsíců</span><span class="price">165 Kč</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="navsteva">
+  <div class="section-inner visit-grid">
+    <div class="reveal">
+      <div class="eyebrow">Otevírací doba</div>
+      <table class="hours-table">
+        <tr><td>Pondělí</td><td class="closed">Zavřeno</td></tr>
+        <tr><td>Úterý — Čtvrtek</td><td>17:00 — 23:00</td></tr>
+        <tr><td>Pátek — Sobota</td><td>17:00 — 00:00</td></tr>
+        <tr><td>Neděle</td><td>12:00 — 20:00</td></tr>
+      </table>
+      <div class="contact-block">
+        <p><strong>Úložna</strong><br>Podskalská 14, 128 00 Praha 2<br>Vstup sklepními dveřmi ze dvora.</p>
+        <p><strong>Telefon:</strong> +420 222 314 908<br><strong>E-mail:</strong> stul@ulozna.cz</p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="eyebrow">Rezervace stolu</div>
+      <h2 style="margin-top:0.8rem; font-size:1.9rem;">Zamluvit místo u sklepního stolu</h2>
+      <form class="form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Odesláno — ozveme se'; this.querySelector('button').disabled=true;">
+        <input type="text" placeholder="Jméno a příjmení" required>
+        <input type="email" placeholder="E-mail" required>
+        <input type="text" placeholder="Datum a čas (např. Pá 12. 8., 19:00)" required>
+        <select required>
+          <option value="" disabled selected>Počet hostů</option>
+          <option>2 hosté</option>
+          <option>3–4 hosté</option>
+          <option>5–8 hostů</option>
+          <option>Více — napište nám</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Odeslat rezervaci</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M7 3h10l1 4v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7l1-4Z" stroke="#e3ab5c" stroke-width="1.3"/></svg>
+    ÚLOŽNA
+  </div>
+  <div class="foot-eyebrow">Fiktivní podnik, vytvořeno jako ukázková prezentace · © 2026</div>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  }, {threshold:0.15});
+  els.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>

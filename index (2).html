@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Bear Burger & Grill — Prachatice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --char: #17130f;
+    --ember: #c1502e;
+    --ember-bright: #e06a3f;
+    --pine: #333d2a;
+    --cream: #f0e7d6;
+    --smoke: #a89a86;
+    --line: rgba(240,231,214,0.14);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--char);
+    color:var(--cream);
+    font-family:'Work Sans', sans-serif;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  a{color:inherit;}
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:50; opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    background:linear-gradient(to bottom, rgba(23,19,15,0.9), transparent);
+  }
+  .brandmark{
+    font-family:'Fraunces', serif; font-weight:900; font-size:1.15rem; letter-spacing:0.02em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .brandmark svg{width:30px;height:30px;}
+  nav{display:flex; gap:2.2rem; font-size:0.85rem; letter-spacing:0.04em; text-transform:uppercase;}
+  nav a{text-decoration:none; opacity:0.8; transition:opacity 0.2s, color 0.2s; position:relative;}
+  nav a:hover{opacity:1; color:var(--ember-bright);}
+  nav a:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--ember-bright); outline-offset:3px;}
+
+  /* HERO */
+  .hero{
+    position:relative; min-height:100vh; display:flex; flex-direction:column; justify-content:flex-end;
+    padding: 0 6vw 8vh;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 15%, rgba(193,80,46,0.18), transparent 60%),
+      linear-gradient(180deg, #100d0a 0%, #17130f 55%, #17130f 100%);
+  }
+  .hero-embers{position:absolute; inset:0; overflow:hidden;}
+  .ember-spark{
+    position:absolute; bottom:-10px; width:4px; height:4px; border-radius:50%;
+    background:var(--ember-bright); box-shadow:0 0 8px 2px rgba(224,106,63,0.8);
+    animation:rise 7s linear infinite;
+    opacity:0;
+  }
+  @keyframes rise{
+    0%{transform:translateY(0) translateX(0); opacity:0;}
+    8%{opacity:0.9;}
+    100%{transform:translateY(-92vh) translateX(var(--drift,20px)); opacity:0;}
+  }
+
+  .eyebrow{
+    font-size:0.78rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--smoke);
+    margin-bottom:1.4rem; display:flex; align-items:center; gap:0.8rem;
+  }
+  .eyebrow::before{content:""; width:28px; height:1px; background:var(--ember);}
+
+  h1.wordmark{
+    font-family:'Fraunces', serif; font-weight:900; font-style:italic;
+    font-size:clamp(3.2rem, 10vw, 8.5rem); line-height:0.86; letter-spacing:-0.01em;
+    color:var(--cream);
+  }
+  h1.wordmark .ember-word{color:var(--ember-bright); font-style:normal;}
+
+  .hero-sub{
+    margin-top:1.8rem; max-width:34ch; font-size:1.05rem; line-height:1.6; color:var(--smoke);
+  }
+
+  .hero-meta{
+    margin-top:3rem; display:flex; flex-wrap:wrap; gap:2.4rem 3.2rem; align-items:center;
+  }
+  .rating-badge{
+    display:flex; align-items:center; gap:0.6rem; font-family:'Fraunces', serif; font-weight:600; font-size:1.6rem;
+  }
+  .rating-badge span.stars{color:var(--ember-bright); font-size:1rem; letter-spacing:1px;}
+  .rating-badge small{display:block; font-family:'Work Sans',sans-serif; font-weight:400; font-size:0.72rem; color:var(--smoke); letter-spacing:0.04em;}
+
+  .cta-row{display:flex; gap:1rem; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    padding:0.9rem 1.6rem; font-size:0.85rem; letter-spacing:0.03em; text-transform:uppercase; font-weight:600;
+    text-decoration:none; border-radius:2px; transition:transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .btn-primary{background:var(--ember); color:var(--char);}
+  .btn-primary:hover{background:var(--ember-bright); transform:translateY(-2px);}
+  .btn-ghost{border:1px solid var(--line); color:var(--cream);}
+  .btn-ghost:hover{border-color:var(--ember-bright); color:var(--ember-bright); transform:translateY(-2px);}
+
+  /* SEAR DIVIDER — signature element */
+  .sear{
+    position:relative; height:64px; margin:0 auto; max-width:1400px;
+  }
+  .sear svg{width:100%; height:100%; display:block;}
+
+  section{padding:7rem 6vw;}
+  .section-head{max-width:640px; margin-bottom:3.5rem;}
+  .section-head .eyebrow{margin-bottom:0.9rem;}
+  .section-head h2{
+    font-family:'Fraunces', serif; font-weight:600; font-size:clamp(2rem, 4vw, 3rem); line-height:1.08;
+  }
+
+  /* MENU / SERVICES */
+  .services{
+    background:linear-gradient(180deg, #17130f, #1c1712 60%, #17130f);
+  }
+  .service-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line);
+    border:1px solid var(--line);
+  }
+  .service-card{
+    background:var(--char); padding:2.6rem 2.2rem; transition:background 0.3s ease;
+  }
+  .service-card:hover{background:#1c1712;}
+  .service-num{
+    font-family:'Fraunces', serif; font-style:italic; color:var(--ember); font-size:0.95rem; margin-bottom:1.2rem; display:block;
+  }
+  .service-card h3{
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.4rem; margin-bottom:0.7rem;
+  }
+  .service-card p{color:var(--smoke); font-size:0.92rem; line-height:1.6;}
+
+  /* MENU ACCORDION */
+  .menu-section{background:linear-gradient(180deg, #17130f, #1c1712 40%, #17130f);}
+  .menu-list{border-top:1px solid var(--line);}
+  .menu-item{border-bottom:1px solid var(--line);}
+  .menu-item-btn{
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:1.5rem;
+    background:none; border:none; color:var(--cream); cursor:pointer;
+    padding:1.6rem 0.4rem; font-family:'Fraunces', serif; font-size:1.25rem; font-weight:600;
+    text-align:left; transition:color 0.2s ease;
+  }
+  .menu-item-btn:hover{color:var(--ember-bright);}
+  .menu-item-btn .count{
+    font-family:'Work Sans',sans-serif; font-size:0.75rem; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--smoke); font-weight:500; margin-right:auto; margin-left:1.2rem;
+  }
+  .menu-item-btn .plus{
+    font-family:'Work Sans',sans-serif; font-weight:400; font-size:1.4rem; color:var(--ember);
+    transition:transform 0.3s ease; flex-shrink:0; line-height:1;
+  }
+  .menu-item.open .menu-item-btn .plus{transform:rotate(45deg);}
+  .menu-item.open .menu-item-btn{color:var(--ember-bright);}
+
+  .menu-panel{
+    max-height:0; overflow:hidden; transition:max-height 0.45s ease;
+  }
+  .menu-panel-inner{padding:0 0.4rem 1.8rem;}
+  .dish{
+    display:flex; justify-content:space-between; gap:1.5rem; padding:0.9rem 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .dish:last-child{border-bottom:none;}
+  .dish-name{font-size:0.95rem; line-height:1.5;}
+  .dish-name .sub{display:block; color:var(--smoke); font-size:0.82rem; margin-top:0.2rem; line-height:1.5;}
+  .dish-price{
+    font-family:'Fraunces', serif; font-style:italic; color:var(--ember-bright); white-space:nowrap; font-size:1rem;
+  }
+  .menu-foot-note{
+    margin-top:2.2rem; font-size:0.82rem; color:var(--smoke);
+  }
+
+  /* GALLERY */
+  .gallery-section{background:var(--char);}
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:220px; gap:0.6rem;
+  }
+  .gallery-grid a{
+    display:block; position:relative; overflow:hidden; border:1px solid var(--line);
+  }
+  .gallery-grid a::after{
+    content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 60%, rgba(23,19,15,0.55));
+    opacity:0; transition:opacity 0.3s ease;
+  }
+  .gallery-grid a:hover::after{opacity:1;}
+  .gallery-grid img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    filter:grayscale(35%) contrast(1.05);
+    transition:transform 0.6s ease, filter 0.4s ease;
+  }
+  .gallery-grid a:hover img{transform:scale(1.06); filter:grayscale(0%) contrast(1.05);}
+  .gallery-grid .tall{grid-row:span 2;}
+  @media (max-width: 860px){
+    .gallery-grid{grid-template-columns:repeat(2, 1fr); grid-auto-rows:180px;}
+    .gallery-grid .tall{grid-row:span 1;}
+  }
+
+  /* DETAILS / INFO */
+  .details{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:4rem; align-items:start;
+  }
+  .detail-list{list-style:none;}
+  .detail-list li{
+    display:flex; justify-content:space-between; gap:2rem; padding:1.5rem 0; border-bottom:1px solid var(--line);
+    font-size:1.02rem;
+  }
+  .detail-list li:first-child{padding-top:0;}
+  .detail-list dt{color:var(--smoke); font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; padding-top:0.2rem;}
+  .detail-list dd{text-align:right; max-width:60%;}
+  .detail-list a{text-decoration:none; border-bottom:1px solid var(--ember); transition:color 0.2s, border-color 0.2s;}
+  .detail-list a:hover{color:var(--ember-bright); border-color:var(--ember-bright);}
+
+  .price-tag{
+    display:inline-block; margin-top:2.5rem; padding:1.6rem 1.8rem;
+    border:1px solid var(--line); position:relative; font-family:'Fraunces', serif;
+  }
+  .price-tag .amount{font-size:2.4rem; font-weight:600; color:var(--ember-bright); font-style:italic;}
+  .price-tag .cap{display:block; font-family:'Work Sans',sans-serif; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--smoke); margin-top:0.4rem;}
+
+  .hours-card{
+    background:var(--pine); border-radius:2px; padding:2.4rem;
+  }
+  .hours-card h3{font-family:'Fraunces', serif; font-size:1.3rem; margin-bottom:1.4rem; font-weight:600;}
+  .status-live{
+    display:flex; align-items:center; gap:0.6rem; margin-bottom:1.6rem; font-size:0.9rem;
+  }
+  .dot{width:8px; height:8px; border-radius:50%; background:#7fae6a; box-shadow:0 0 8px 2px rgba(127,174,106,0.6); animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.4;}}
+  .hours-row{display:flex; justify-content:space-between; font-size:0.9rem; padding:0.5rem 0; border-bottom:1px solid rgba(240,231,214,0.1); color:var(--cream);}
+  .hours-row:last-child{border-bottom:none;}
+  .hours-row.today{color:var(--ember-bright); font-weight:600;}
+
+  /* FOOTER / MAP CTA */
+  footer{
+    padding:5rem 6vw 3rem; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:2rem;
+  }
+  footer .brandmark{font-size:1.4rem;}
+  .foot-meta{font-size:0.82rem; color:var(--smoke); line-height:1.8;}
+  .foot-meta a{text-decoration:none; border-bottom:1px solid transparent; transition:border-color 0.2s, color 0.2s;}
+  .foot-meta a:hover{color:var(--ember-bright); border-color:var(--ember-bright);}
+
+  @media (max-width: 860px){
+    nav{display:none;}
+    .details{grid-template-columns:1fr;}
+    .service-grid{grid-template-columns:1fr;}
+    .detail-list dd{text-align:right;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header>
+  <div class="brandmark">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="15" stroke="#c1502e" stroke-width="1.4"/>
+      <circle cx="11" cy="10" r="2.4" fill="#f0e7d6"/>
+      <circle cx="21" cy="10" r="2.4" fill="#f0e7d6"/>
+      <path d="M8 18c0-5 4-8 8-8s8 3 8 8-4 8-8 8-8-3-8-8z" fill="#f0e7d6"/>
+      <circle cx="12.5" cy="17" r="1.1" fill="#17130f"/>
+      <circle cx="19.5" cy="17" r="1.1" fill="#17130f"/>
+      <ellipse cx="16" cy="21" rx="2.3" ry="1.6" fill="#17130f"/>
+    </svg>
+    Black&nbsp;Bear
+  </div>
+  <nav>
+    <a href="#nabidka">Nabídka</a>
+    <a href="#menu">Menu</a>
+    <a href="#galerie">Fotky</a>
+    <a href="#info">Informace</a>
+    <a href="#hodiny">Otevírací doba</a>
+  </nav>
+  <a href="tel:773791602" class="btn btn-ghost" style="padding:0.6rem 1.2rem;">773 791 602</a>
+</header>
+
+<section class="hero">
+  <div class="hero-embers" id="embers"></div>
+  <div class="eyebrow">Velké náměstí 42 · Prachatice</div>
+  <h1 class="wordmark">Black<br><span class="ember-word">Bear</span> Grill</h1>
+  <p class="hero-sub">Burgery a maso z otevřeného grilu na prachatickém náměstí. Krb uvnitř, posezení venku, klid na soukromou oslavu.</p>
+
+  <div class="hero-meta">
+    <div class="rating-badge">
+      4,5
+      <div>
+        <span class="stars">★★★★★</span>
+        <small>228 recenzí na Googlu</small>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a href="#menu" class="btn btn-primary">Zobrazit menu</a>
+      <a href="tel:773791602" class="btn btn-ghost">Zavolat a rezervovat</a>
+    </div>
+  </div>
+</section>
+
+<div class="sear">
+  <svg viewBox="0 0 1400 64" preserveAspectRatio="none">
+    <path d="M0,32 Q50,8 100,32 T200,32 T300,32 T400,32 T500,32 T600,32 T700,32 T800,32 T900,32 T1000,32 T1100,32 T1200,32 T1300,32 T1400,32"
+      stroke="#c1502e" stroke-width="1" fill="none" opacity="0.5"/>
+    <path d="M0,32 Q50,56 100,32 T200,32 T300,32 T400,32 T500,32 T600,32 T700,32 T800,32 T900,32 T1000,32 T1100,32 T1200,32 T1300,32 T1400,32"
+      stroke="#c1502e" stroke-width="1" fill="none" opacity="0.25"/>
+  </svg>
+</div>
+
+<section class="services" id="nabidka">
+  <div class="section-head">
+    <div class="eyebrow">Co u nás najdete</div>
+    <h2>Grilováno na uhlí, servírováno bez spěchu.</h2>
+  </div>
+  <div class="service-grid">
+    <div class="service-card">
+      <span class="service-num">Uvnitř</span>
+      <h3>Krb a jídelna</h3>
+      <p>Útulný interiér s otevřeným krbem — ideální na zimní večer u náměstí.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-num">Venku</span>
+      <h3>Zahrádka na náměstí</h3>
+      <p>Posezení pod širým nebem s výhledem na Velké náměstí v centru Prachatic.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-num">Vyhrazeně</span>
+      <h3>Soukromá jídelna</h3>
+      <p>Samostatný prostor pro oslavy, firemní akce nebo rodinné sešlosti.</p>
+    </div>
+  </div>
+</section>
+
+<section class="menu-section" id="menu">
+  <div class="section-head">
+    <div class="eyebrow">Jídelní lístek</div>
+    <h2>Rozklikněte si, na co máte chuť</h2>
+  </div>
+
+  <div class="menu-list">
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Předkrmy <span class="count">3 položky</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Kuřecí „popcorn“<span class="sub">smažený v panko strouhance s cheddarovou omáčkou</span></div><div class="dish-price">175 Kč</div></div>
+          <div class="dish"><div class="dish-name">Paštika z krůtích jater<span class="sub">s cibulovým chutney a domácím chlebem od Hanžla</span></div><div class="dish-price">185 Kč</div></div>
+          <div class="dish"><div class="dish-name">Tatarský biftek z hovězího válečku<span class="sub">s topinkami a česnekem</span></div><div class="dish-price">185 Kč</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Saláty <span class="count">2 položky</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Caesar salát<span class="sub">grilované kuřecí prso, domácí caesar dresink, Grana Padano, focaccia s bylinkovým máslem</span></div><div class="dish-price">255 Kč</div></div>
+          <div class="dish"><div class="dish-name">Mix salátů<span class="sub">rajčata, burrata, prosciutto crudo, bazalka, pražená slunečnice, medovo-hořčičný dresink, focaccia</span></div><div class="dish-price">325 Kč</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Hlavní chod <span class="count">10 položek</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Mletý hovězí biftek<span class="sub">se sázeným vejcem, grilovanou cibulkou, hranolky a omáčkou salsa rosa</span></div><div class="dish-price">285 Kč</div></div>
+          <div class="dish"><div class="dish-name">Steak z pravé svíčkové<span class="sub">bylinkové máslo, restované žampiony, grenaille brambory, tymiánová omáčka</span></div><div class="dish-price">495 Kč</div></div>
+          <div class="dish"><div class="dish-name">Black Bear guláš<span class="sub">z vyzrálého hovězího krku s čerstvým křenem, červenou cibulkou, jalapeños a domácím chlebem</span></div><div class="dish-price">265 Kč</div></div>
+          <div class="dish"><div class="dish-name">Grilovaná vepřová kotleta s kostí<span class="sub">cca 300 g, grenaille brambory, grilovaná kukuřice, majonéza z pečeného česneku</span></div><div class="dish-price">295 Kč</div></div>
+          <div class="dish"><div class="dish-name">Bůček po asijsku<span class="sub">jasmínová rýže, ledový salát, pražené kešu, jarní cibulka, restovaná zelenina</span></div><div class="dish-price">265 Kč</div></div>
+          <div class="dish"><div class="dish-name">Tagliatelle Bolognese<span class="sub">se sýrem Grana Padano — malá porce</span></div><div class="dish-price">205 Kč</div></div>
+          <div class="dish"><div class="dish-name">Tagliatelle Bolognese<span class="sub">se sýrem Grana Padano — velká porce</span></div><div class="dish-price">265 Kč</div></div>
+          <div class="dish"><div class="dish-name">Smažený kuřecí řízek<span class="sub">prso nebo stehno, panko strouhanka, hranolky a omáčka dle výběru — 150 g</span></div><div class="dish-price">205 Kč</div></div>
+          <div class="dish"><div class="dish-name">Smažený kuřecí řízek<span class="sub">prso nebo stehno, panko strouhanka, hranolky a omáčka dle výběru — 200 g</span></div><div class="dish-price">265 Kč</div></div>
+          <div class="dish"><div class="dish-name">Smažená gouda<span class="sub">v bylinkové strouhance, grenaille brambory na cibulce a česneku, tatarská omáčka</span></div><div class="dish-price">255 Kč</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Burgery <span class="count">9 položek</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Black Bear Burger<span class="sub">150g hovězí, sýr raclette, dvojitá slanina, červená cibulka, jalapeños, salát z červeného zelí</span></div><div class="dish-price">279 Kč</div></div>
+          <div class="dish"><div class="dish-name">Canadian Burger<span class="sub">2× 100g hovězí, dvojitá slanina, dvojitý cheddar, domácí omáčka, hranolky, javorový sirup</span></div><div class="dish-price">279 Kč</div></div>
+          <div class="dish"><div class="dish-name">Tetour Burger<span class="sub">150g hovězí, cheddar, dvojitá slanina, vejce, salát, grilovaná cibulka, jalapeños</span></div><div class="dish-price">279 Kč</div></div>
+          <div class="dish"><div class="dish-name">Chilli Burger<span class="sub">150g hovězí, cheddar, jalapeños, červená cibulka, guacamole, domácí chilli omáčka (lze i nepálivý)</span></div><div class="dish-price">279 Kč</div></div>
+          <div class="dish"><div class="dish-name">Mimi Killer</div><div class="dish-price">279 Kč</div></div>
+          <div class="dish"><div class="dish-name">E55 Burger<span class="sub">130g hovězí, 50g trhané uzené žebírko, grilovaná cibulka, kyselá okurka, křenová majonéza</span></div><div class="dish-price">279 Kč</div></div>
+          <div class="dish"><div class="dish-name">Italský hřebec<span class="sub">150g hovězí, burrata, grilovaná cibulka, bazalka, rukola, omáčka z pečeného česneku</span></div><div class="dish-price">259 Kč</div></div>
+          <div class="dish"><div class="dish-name">Libín Grander<span class="sub">150g kuřecí stehenní stripsy, cheddar, slanina, guacamole, domácí BBQ omáčka</span></div><div class="dish-price">259 Kč</div></div>
+          <div class="dish"><div class="dish-name">Veggie Burger<span class="sub">zeleninový burger 150g, cheddar, salát, grilovaná cibulka, guacamole</span></div><div class="dish-price">na dotaz</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Přílohy <span class="count">10 položek</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Belgické hranolky s bylinkovou solí<span class="sub">140 g</span></div><div class="dish-price">70 Kč</div></div>
+          <div class="dish"><div class="dish-name">Belgické hranolky s bylinkovou solí<span class="sub">200 g</span></div><div class="dish-price">90 Kč</div></div>
+          <div class="dish"><div class="dish-name">Belgické hranolky se slaninou a cheddarovou omáčkou<span class="sub">140 g</span></div><div class="dish-price">107 Kč</div></div>
+          <div class="dish"><div class="dish-name">Belgické hranolky se slaninou a cheddarovou omáčkou<span class="sub">200 g</span></div><div class="dish-price">148 Kč</div></div>
+          <div class="dish"><div class="dish-name">Belgické hranolky se slaninou a javorovým sirupem<span class="sub">140 g</span></div><div class="dish-price">107 Kč</div></div>
+          <div class="dish"><div class="dish-name">Belgické hranolky se slaninou a javorovým sirupem<span class="sub">200 g</span></div><div class="dish-price">148 Kč</div></div>
+          <div class="dish"><div class="dish-name">Domácí cibulové kroužky<span class="sub">ručně obalované v pivním těstíčku, 8 ks</span></div><div class="dish-price">88 Kč</div></div>
+          <div class="dish"><div class="dish-name">Tenké křupavé hranolky s bylinkovou solí<span class="sub">100 g / 150 g</span></div><div class="dish-price">50–70 Kč</div></div>
+          <div class="dish"><div class="dish-name">Coleslaw<span class="sub">180 g</span></div><div class="dish-price">88 Kč</div></div>
+          <div class="dish"><div class="dish-name">Grilovaná kukuřice s bylinkovým máslem<span class="sub">200 g</span></div><div class="dish-price">66 Kč</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Domácí omáčky <span class="count">3 skupiny</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Salsa rosa, křenová, chilli, tatarská, pečený česnek</div><div class="dish-price">50 Kč</div></div>
+          <div class="dish"><div class="dish-name">Cheddarová omáčka, tymiánová omáčka</div><div class="dish-price">95 Kč</div></div>
+          <div class="dish"><div class="dish-name">Kečup</div><div class="dish-price">35 Kč</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <button class="menu-item-btn" aria-expanded="false">
+        Dezert <span class="count">1 položka</span> <span class="plus">+</span>
+      </button>
+      <div class="menu-panel">
+        <div class="menu-panel-inner">
+          <div class="dish"><div class="dish-name">Zmrzlina Gelato di Natura<span class="sub">další dezerty dle denní nabídky</span></div><div class="dish-price">135 Kč</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="menu-foot-note">Ceny jsou orientační, aktualizováno k 23. 6. 2026. Denní poledové menu se mění, aktuální nabídku restaurace zveřejňuje na Facebooku a Instagramu.</p>
+</section>
+
+<section class="gallery-section" id="galerie">
+  <div class="section-head">
+    <div class="eyebrow">Atmosféra podniku</div>
+    <h2>Jak to u nás vypadá</h2>
+  </div>
+  <div class="gallery-grid">
+    <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x4774b1b44a75cf1f:0x33d20430ceb74cdb" target="_blank" rel="noopener" class="tall">
+      <img src="https://d48-a.sdn.cz/d_48/c_img_QR_z/yrSLry.jpeg" alt="Black Bear Burger & Grill — pohled na podnik" loading="lazy">
+    </a>
+    <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x4774b1b44a75cf1f:0x33d20430ceb74cdb" target="_blank" rel="noopener">
+      <img src="https://d34-a.sdn.cz/d_34/c_img_QK_1/fVFCw9.jpeg" alt="Black Bear Burger & Grill — interiér" loading="lazy">
+    </a>
+    <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x4774b1b44a75cf1f:0x33d20430ceb74cdb" target="_blank" rel="noopener">
+      <img src="https://d48-a.sdn.cz/d_48/c_img_gS_r/yHANIE.jpeg" alt="Black Bear Burger & Grill — detail" loading="lazy">
+    </a>
+    <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x4774b1b44a75cf1f:0x33d20430ceb74cdb" target="_blank" rel="noopener" class="tall">
+      <img src="https://d34-a.sdn.cz/d_34/c_img_QL_v/OYGQiX.jpeg" alt="Black Bear Burger & Grill — jídlo" loading="lazy">
+    </a>
+  </div>
+  <p class="menu-foot-note">Fotografie z veřejného profilu podniku. Více snímků najdete na <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x4774b1b44a75cf1f:0x33d20430ceb74cdb" target="_blank" rel="noopener" style="color:var(--ember-bright); text-decoration:none; border-bottom:1px solid var(--ember-bright);">Google Maps</a>.</p>
+</section>
+
+<section id="info">
+  <div class="section-head">
+    <div class="eyebrow">Praktické informace</div>
+    <h2>Než vyrazíte</h2>
+  </div>
+  <div class="details">
+    <div>
+      <dl class="detail-list">
+        <li>
+          <dt>Adresa</dt>
+          <dd><a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x4774b1b44a75cf1f:0x33d20430ceb74cdb" target="_blank" rel="noopener">Velké nám. 42, 383 01 Prachatice</a></dd>
+        </li>
+        <li>
+          <dt>Telefon</dt>
+          <dd><a href="tel:773791602">773 791 602</a></dd>
+        </li>
+        <li>
+          <dt>Typ podniku</dt>
+          <dd>Restaurace · Burger & Grill</dd>
+        </li>
+        <li>
+          <dt>Hodnocení</dt>
+          <dd>4,5 / 5 · 228 recenzí</dd>
+        </li>
+      </dl>
+
+      <div class="price-tag">
+        <span class="amount">200–300 Kč</span>
+        <span class="cap">Cena na osobu · potvrzeno 129 hosty</span>
+      </div>
+    </div>
+
+    <div class="hours-card" id="hodiny">
+      <h3>Otevírací doba</h3>
+      <div class="status-live"><span class="dot"></span> Dnes otevírá v 10:30</div>
+      <div class="hours-row today"><span>Dnes</span><span>10:30 – 22:00</span></div>
+      <div class="hours-row"><span>Po – Čt</span><span>10:30 – 22:00</span></div>
+      <div class="hours-row"><span>Pá – So</span><span>10:30 – 23:00</span></div>
+      <div class="hours-row"><span>Neděle</span><span>10:30 – 21:00</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brandmark">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:24px;height:24px;">
+      <circle cx="16" cy="16" r="15" stroke="#c1502e" stroke-width="1.4"/>
+      <circle cx="11" cy="10" r="2.4" fill="#f0e7d6"/>
+      <circle cx="21" cy="10" r="2.4" fill="#f0e7d6"/>
+      <path d="M8 18c0-5 4-8 8-8s8 3 8 8-4 8-8 8-8-3-8-8z" fill="#f0e7d6"/>
+      <circle cx="12.5" cy="17" r="1.1" fill="#17130f"/>
+      <circle cx="19.5" cy="17" r="1.1" fill="#17130f"/>
+      <ellipse cx="16" cy="21" rx="2.3" ry="1.6" fill="#17130f"/>
+    </svg>
+    Black Bear Burger & Grill
+  </div>
+  <div class="foot-meta">
+    Velké nám. 42, 383 01 Prachatice · <a href="tel:773791602">773 791 602</a><br>
+    Údaje aktualizovány provozovatelem před 11 týdny.
+  </div>
+</footer>
+
+<script>
+  // menu accordion
+  document.querySelectorAll('.menu-item-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.menu-item');
+      const panel = item.querySelector('.menu-panel');
+      const isOpen = item.classList.contains('open');
+
+      document.querySelectorAll('.menu-item.open').forEach(openItem => {
+        if(openItem !== item){
+          openItem.classList.remove('open');
+          openItem.querySelector('.menu-panel').style.maxHeight = null;
+          openItem.querySelector('.menu-item-btn').setAttribute('aria-expanded','false');
+        }
+      });
+
+      if(isOpen){
+        item.classList.remove('open');
+        panel.style.maxHeight = null;
+        btn.setAttribute('aria-expanded','false');
+      } else {
+        item.classList.add('open');
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        btn.setAttribute('aria-expanded','true');
+      }
+    });
+  });
+
+  // ambient ember particles in hero
+  const container = document.getElementById('embers');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced && container){
+    for(let i=0;i<22;i++){
+      const s = document.createElement('span');
+      s.className = 'ember-spark';
+      s.style.left = Math.random()*100 + '%';
+      s.style.setProperty('--drift', (Math.random()*60-30)+'px');
+      s.style.animationDelay = (Math.random()*7)+'s';
+      s.style.animationDuration = (5+Math.random()*4)+'s';
+      container.appendChild(s);
+    }
+  }
+</script>
+
+</body>
+</html>
